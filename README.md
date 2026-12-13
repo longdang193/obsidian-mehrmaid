@@ -36,13 +36,12 @@ T6("![|80](https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Obsidian_so
 
 ## How it works
 
-Mehrmaid makes use of the Java Script library [Mermaid](https://mermaid-js.github.io/mermaid/) library to render graphs.
+Mehrmaid uses the JavaScript library [Mermaid](https://mermaid-js.github.io/mermaid/) to render graphs.
 Mermaid allows to define nodes and edges in a graph using a simple markdown syntax.
 The content of nodes can be defined using HTML or plain text.
-Merhmaid works by first using the Obsidian Markdown renderer to render the content of nodes and estimate their size.
-It then uses the HTML renderer of Mermaid to render the graph with the correct node sizes.
-Lastly the placeholder nodes are replaced with the rendered HTML.
-There are still some issues with this approach, which will hopefully be fixed in the future.
+On Mermaid versions that preserve HTML labels, Mehrmaid renders quoted node content with Obsidian's Markdown renderer, measures it, and places it into the diagram.
+Obsidian 1.15 and later use the Pele renderer, which removes the HTML placeholders used by older Mermaid versions. Mehrmaid detects Pele, measures each rendered Markdown label, and replaces sized text labels in the generated SVG with the Obsidian-rendered content.
+If a Pele label cannot be replaced, Mehrmaid falls back to native Mermaid rendering and converts single-dollar math to double-dollar syntax for Pele's MathJax support; existing double-dollar math is preserved.
 
 
 ## Examples

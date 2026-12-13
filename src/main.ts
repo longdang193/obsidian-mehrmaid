@@ -8,7 +8,7 @@ export default class Mehrmaid extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			this.registerMarkdownCodeBlockProcessor('mehrmaid', async (source, el, ctx) => {
 				try {
-					await renderMehrmaid(source, el, ctx);
+					await renderMehrmaid(source, el, ctx, this.app);
 				} catch(e) {
 					console.error(e);
 					new Notice('Mehrmaid: Error rendering mermaid diagram');

@@ -11,3 +11,9 @@
 .mehrmaid-markdown-container {
     display: inline-block;
 }
+
+.block-language-mehrmaid .pele-math,
+.block-language-mehrmaid foreignObject,
+.block-language-mehrmaid mjx-container {
+    overflow: visible !important;
+}
