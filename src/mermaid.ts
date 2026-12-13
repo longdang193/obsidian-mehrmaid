@@ -24,10 +24,18 @@ function convertMathSyntax(source: string) {
 
 
 function createPeleLayoutPlaceholder(token: string, width: number, height: number) {
-    const columnCount = Math.max(token.length, Math.ceil(Math.max(width, 10) / 9));
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    const font = "16px 'Trebuchet MS', Verdana, Arial, sans-serif";
+    if (context) {
+        context.font = font;
+    }
+    const markerWidth = context?.measureText(token).width ?? token.length * 9;
+    const characterWidth = context?.measureText("M").width ?? 12;
+    const columnCount = Math.ceil(Math.max(0, (Math.max(width, 10) - markerWidth) / characterWidth));
     const rowCount = Math.max(1, Math.ceil(Math.max(height, 10) / 20));
-    const firstLine = token + "M".repeat(Math.max(0, columnCount - token.length));
-    const remainingLines = Array.from({ length: rowCount - 1 }, () => "M".repeat(columnCount));
+    const firstLine = token + "M".repeat(columnCount);
+    const remainingLines = Array.from({ length: rowCount - 1 }, () => "M".repeat(columnCount + Math.ceil(markerWidth / characterWidth)));
     return [firstLine, ...remainingLines].join("\n");
 }
 
@@ -59,6 +67,8 @@ function replacePeleLabel(svg: SVGSVGElement, token: string, markdownEl: HTMLEle
     markdownEl.style.display = "inline-block";
     markdownEl.style.width = `${width}px`;
     markdownEl.style.height = `${height}px`;
+    markdownEl.style.maxWidth = "none";
+    markdownEl.style.overflow = "visible";
 
     if (foreignObjectLabel) {
         label.replaceChildren(markdownEl);
@@ -141,11 +151,20 @@ export async function renderMehrmaid(source: string, el: HTMLElement, ctx: Markd
     }
     const markdownEls = await Promise.all(promises);
 
-    const widths = [];
-    const heights = [];
+    const widths: number[] = [];
+    const heights: number[] = [];
     for (const markdownEl of markdownEls) {
-        widths.push((markdownEl as HTMLElement).offsetWidth);
-        heights.push((markdownEl as HTMLElement).offsetHeight);
+        const content = Array.from(markdownEl.querySelectorAll<HTMLElement>(".table-wrapper, table, img"));
+        widths.push(Math.ceil(Math.max(
+            markdownEl.offsetWidth,
+            markdownEl.scrollWidth,
+            ...content.map((element) => Math.max(element.offsetWidth, element.scrollWidth))
+        )));
+        heights.push(Math.ceil(Math.max(
+            markdownEl.offsetHeight,
+            markdownEl.scrollHeight,
+            ...content.map((element) => Math.max(element.offsetHeight, element.scrollHeight))
+        )));
     }
 
     el.empty();

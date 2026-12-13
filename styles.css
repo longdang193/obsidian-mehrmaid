@@ -10,6 +10,26 @@
 
 .mehrmaid-markdown-container {
     display: inline-block;
+    width: max-content;
+    max-width: none;
+    overflow: visible;
+}
+
+.mehrmaid-markdown-container .table-wrapper {
+    width: max-content;
+    max-width: none;
+    overflow: visible;
+}
+
+.mehrmaid-markdown-container table {
+    display: table;
+    width: max-content;
+    max-width: none;
+}
+
+.mehrmaid-markdown-container th,
+.mehrmaid-markdown-container td {
+    white-space: nowrap;
 }
 
 .block-language-mehrmaid .pele-math,
